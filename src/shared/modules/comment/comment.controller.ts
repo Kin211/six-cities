@@ -1,14 +1,14 @@
-﻿import { inject, injectable } from 'inversify';
-import { Request, Response } from 'express';
-import { StatusCodes } from 'http-status-codes';
-import { BaseController, HttpError, HttpMethod } from '../../libs/rest/index.js';
-import { Component } from '../../types/index.js';
-import { Logger } from '../../libs/logger/index.js';
-import { CommentServiceInterface } from './comment-service.interface.js';
-import { OfferServiceInterface } from '../offer/index.js';
-import { fillDTO } from '../../helpers/index.js';
-import { CommentRdo } from './rdo/comment.rdo.js';
-import { CreateCommentRequest } from './create-comment-request.type.js';
+﻿import {inject, injectable} from 'inversify';
+import {Request, Response} from 'express';
+import {StatusCodes} from 'http-status-codes';
+import {BaseController, HttpError, HttpMethod, ValidateObjectIdMiddleware} from '../../libs/rest/index.js';
+import {Component} from '../../types/index.js';
+import {Logger} from '../../libs/logger/index.js';
+import {CommentServiceInterface} from './comment-service.interface.js';
+import {OfferServiceInterface} from '../offer/index.js';
+import {fillDTO} from '../../helpers/index.js';
+import {CommentRdo} from './rdo/comment.rdo.js';
+import {CreateCommentRequest} from './create-comment-request.type.js';
 
 @injectable()
 export class CommentController extends BaseController {
@@ -20,12 +20,17 @@ export class CommentController extends BaseController {
     super(logger);
 
     this.logger.info('Register routes for CommentController...');
-    this.addRoute({ path: '/', method: HttpMethod.Post, handler: this.create });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Get, handler: this.index });
+    this.addRoute({path: '/', method: HttpMethod.Post, handler: this.create});
+    this.addRoute({
+      path: '/:offerId',
+      method: HttpMethod.Get,
+      handler: this.index,
+      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+    });
   }
 
   public async create(
-    { body }: CreateCommentRequest,
+    {body}: CreateCommentRequest,
     res: Response
   ): Promise<void> {
     if (!await this.offerService.exists(body.offerId)) {
@@ -41,10 +46,10 @@ export class CommentController extends BaseController {
   }
 
   public async index(
-    { params }: Request<{offerId: string}>,
+    {params}: Request<{ offerId: string }>,
     res: Response
   ): Promise<void> {
-    const { offerId } = params;
+    const {offerId} = params;
 
     if (!await this.offerService.exists(offerId)) {
       throw new HttpError(
