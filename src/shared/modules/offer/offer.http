@@ -1,6 +1,6 @@
 ﻿@baseUrl = http://localhost:4000
 @userId = 6af5d86a471beea1b827cc87
-@offerId = 6ad8e77e195e982b1658abec
+@offerId = 6ad8e779195e982b1658a82d
 
 # Получение списка всех предложений
 GET {{baseUrl}}/offers HTTP/1.1
@@ -62,6 +62,43 @@ Content-Type: application/json
   "title": "Обновленный заголовок квартиры в Париже",
   "price": 4500,
   "isPremium": false
+}
+
+###
+
+# Полное редактирование всех полей предложения по ID
+PATCH {{baseUrl}}/offers/{{offerId}} HTTP/1.1
+Content-Type: application/json
+
+{
+  "title": "Полностью обновленный загородный дом в Амстердаме",
+  "description": "Новое подробное описание: просторный двухэтажный дом у канала с камином, террасой и собственным причалом.",
+  "postDate": "2025-05-15T12:00:00.000Z",
+  "city": "Amsterdam",
+  "previewImage": "http://example.com/updated-preview.jpg",
+  "photosLinks": [
+    "http://example.com/updated-photo-1.jpg",
+    "http://example.com/updated-photo-2.jpg",
+    "http://example.com/updated-photo-3.jpg",
+    "http://example.com/updated-photo-4.jpg",
+    "http://example.com/updated-photo-5.jpg",
+    "http://example.com/updated-photo-6.jpg"
+  ],
+  "isPremium": false,
+  "housingType": "house",
+  "bedrooms": 5,
+  "maxGuests": 8,
+  "price": 5900,
+  "amenities": [
+    "Washer",
+    "Towels",
+    "Fridge",
+    "Baby seat"
+  ],
+  "location": {
+    "latitude": 52.370216,
+    "longitude": 4.895168
+  }
 }
 
 ###

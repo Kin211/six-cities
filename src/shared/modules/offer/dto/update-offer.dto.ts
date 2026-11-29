@@ -6,11 +6,11 @@ export class UpdateOfferDto {
   public postDate?: Date;
   public city?: CityName;
   public previewImage?: string;
-  public photos?: string[];
+  public photosLinks?: string[];
   public isPremium?: boolean;
-  public type?: HousingType;
+  public housingType?: HousingType;
   public bedrooms?: number;
-  public maxAdults?: number;
+  public maxGuests?: number;
   public price?: number;
   public amenities?: Amenity[];
   public location?: Coordinates;
