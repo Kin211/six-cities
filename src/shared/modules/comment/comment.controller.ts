@@ -1,7 +1,13 @@
 ﻿import {inject, injectable} from 'inversify';
 import {Request, Response} from 'express';
 import {StatusCodes} from 'http-status-codes';
-import {BaseController, HttpError, HttpMethod, ValidateObjectIdMiddleware} from '../../libs/rest/index.js';
+import {
+  BaseController,
+  HttpError,
+  HttpMethod,
+  ValidateDtoMiddleware,
+  ValidateObjectIdMiddleware
+} from '../../libs/rest/index.js';
 import {Component} from '../../types/index.js';
 import {Logger} from '../../libs/logger/index.js';
 import {CommentServiceInterface} from './comment-service.interface.js';
@@ -9,6 +15,7 @@ import {OfferServiceInterface} from '../offer/index.js';
 import {fillDTO} from '../../helpers/index.js';
 import {CommentRdo} from './rdo/comment.rdo.js';
 import {CreateCommentRequest} from './create-comment-request.type.js';
+import {CreateCommentDto} from './index.js';
 
 @injectable()
 export class CommentController extends BaseController {
@@ -20,7 +27,12 @@ export class CommentController extends BaseController {
     super(logger);
 
     this.logger.info('Register routes for CommentController...');
-    this.addRoute({path: '/', method: HttpMethod.Post, handler: this.create});
+    this.addRoute({
+      path: '/',
+      method: HttpMethod.Post,
+      handler: this.create,
+      middlewares: [new ValidateDtoMiddleware(CreateCommentDto)],
+    });
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.Get,

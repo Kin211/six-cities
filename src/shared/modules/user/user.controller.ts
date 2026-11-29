@@ -1,7 +1,13 @@
 ﻿import {inject, injectable} from 'inversify';
 import {Request, Response} from 'express';
 import {StatusCodes} from 'http-status-codes';
-import {BaseController, HttpError, HttpMethod, ValidateObjectIdMiddleware} from '../../libs/rest/index.js';
+import {
+  BaseController,
+  HttpError,
+  HttpMethod,
+  ValidateDtoMiddleware,
+  ValidateObjectIdMiddleware
+} from '../../libs/rest/index.js';
 import {Logger} from '../../libs/logger/index.js';
 import {Config, RestSchema} from '../../libs/config/index.js';
 import {Component} from '../../types/index.js';
@@ -10,6 +16,7 @@ import {UserServiceInterface} from './user-service.interface.js';
 import {UserRdo} from './rdo/user.rdo.js';
 import {CreateUserRequest} from './create-user-request.type.js';
 import {LoginUserRequest} from './login-user-request.type.js';
+import {CreateUserDto, LoginUserDto} from './index.js';
 
 @injectable()
 export class UserController extends BaseController {
@@ -21,8 +28,18 @@ export class UserController extends BaseController {
     super(logger);
     this.logger.info('Register routes for UserController...');
 
-    this.addRoute({path: '/', method: HttpMethod.Post, handler: this.create});
-    this.addRoute({path: '/login', method: HttpMethod.Post, handler: this.login});
+    this.addRoute({
+      path: '/',
+      method: HttpMethod.Post,
+      handler: this.create,
+      middlewares: [new ValidateDtoMiddleware(CreateUserDto)],
+    });
+    this.addRoute({
+      path: '/login',
+      method: HttpMethod.Post,
+      handler: this.login,
+      middlewares: [new ValidateDtoMiddleware(LoginUserDto)],
+    });
     this.addRoute({path: '/login', method: HttpMethod.Get, handler: this.checkAuth});
     this.addRoute({
       path: '/:userId/avatar',

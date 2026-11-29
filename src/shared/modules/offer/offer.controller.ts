@@ -6,7 +6,7 @@ import {
   HttpError,
   HttpMethod,
   RequestBody,
-  RequestParams,
+  RequestParams, ValidateDtoMiddleware,
   ValidateObjectIdMiddleware
 } from '../../libs/rest/index.js';
 import {Logger} from '../../libs/logger/index.js';
@@ -18,6 +18,7 @@ import {OfferRdo} from './rdo/offer.rdo.js';
 import {OfferDetailsRdo} from './rdo/offer-details.rdo.js';
 import {CreateOfferRequest} from './create-offer-request.type.js';
 import {UpdateOfferRequest} from './update-offer-request.type.js';
+import {CreateOfferDto, UpdateOfferDto} from './index.js';
 
 @injectable()
 export class OfferController extends BaseController {
@@ -32,7 +33,12 @@ export class OfferController extends BaseController {
     this.addRoute({path: '/premium/:city', method: HttpMethod.Get, handler: this.getPremium});
     this.addRoute({path: '/favorites', method: HttpMethod.Get, handler: this.getFavorites});
     this.addRoute({path: '/', method: HttpMethod.Get, handler: this.index});
-    this.addRoute({path: '/', method: HttpMethod.Post, handler: this.create});
+    this.addRoute({
+      path: '/',
+      method: HttpMethod.Post,
+      handler: this.create,
+      middlewares: [new ValidateDtoMiddleware(CreateOfferDto)]
+    });
     this.addRoute({
       path: '/:offerId',
       method: HttpMethod.Get,
@@ -43,7 +49,10 @@ export class OfferController extends BaseController {
       path: '/:offerId',
       method: HttpMethod.Patch,
       handler: this.update,
-      middlewares: [new ValidateObjectIdMiddleware('offerId')],
+      middlewares: [
+        new ValidateObjectIdMiddleware('offerId'),
+        new ValidateDtoMiddleware(UpdateOfferDto),
+      ],
     });
     this.addRoute({
       path: '/:offerId',
