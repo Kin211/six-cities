@@ -4,7 +4,7 @@ import {StatusCodes} from 'http-status-codes';
 import {
   BaseController, DocumentExistsMiddleware,
   HttpError,
-  HttpMethod,
+  HttpMethod, UploadFileMiddleware,
   ValidateDtoMiddleware,
   ValidateObjectIdMiddleware
 } from '../../libs/rest/index.js';
@@ -48,6 +48,7 @@ export class UserController extends BaseController {
       middlewares: [
         new ValidateObjectIdMiddleware('userId'),
         new DocumentExistsMiddleware(this.userService, 'User', 'userId'),
+        new UploadFileMiddleware(this.configService.get('UPLOAD_DIRECTORY'), 'avatar'), //здесь последней лучше
       ],
     });
   }
@@ -103,7 +104,20 @@ export class UserController extends BaseController {
     req: Request<{ userId: string }>,
     res: Response,
   ): Promise<void> {
-    const updatedUser = await this.userService.updateById(req.params.userId, {avatarPath: req.body.avatarPath});
-    this.created(res, fillDTO(UserRdo, updatedUser));
+    if (!req.file) {
+      throw new HttpError(
+        StatusCodes.BAD_REQUEST,
+        'Avatar file is required',
+        'UserController'
+      );
+    }
+
+    await this.userService.updateById(req.params.userId, {
+      avatarPath: req.file.filename, //пока так, да и останется, думаю
+    });
+
+    this.created(res, {
+      filepath: req.file.path,
+    });
   }
 }
