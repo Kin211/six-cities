@@ -2,7 +2,7 @@
 import {Request, Response} from 'express';
 import {StatusCodes} from 'http-status-codes';
 import {
-  BaseController,
+  BaseController, DocumentExistsMiddleware,
   HttpError,
   HttpMethod,
   ValidateDtoMiddleware,
@@ -45,7 +45,10 @@ export class UserController extends BaseController {
       path: '/:userId/avatar',
       method: HttpMethod.Post,
       handler: this.uploadAvatar,
-      middlewares: [new ValidateObjectIdMiddleware('userId')]
+      middlewares: [
+        new ValidateObjectIdMiddleware('userId'),
+        new DocumentExistsMiddleware(this.userService, 'User', 'userId'),
+      ],
     });
   }
 
@@ -100,17 +103,7 @@ export class UserController extends BaseController {
     req: Request<{ userId: string }>,
     res: Response,
   ): Promise<void> {
-    const {userId} = req.params;
-    const updatedUser = await this.userService.updateById(userId, {avatarPath: req.body.avatarPath});
-
-    if (!updatedUser) {
-      throw new HttpError(
-        StatusCodes.NOT_FOUND,
-        `Пользователь с id ${userId} не найден.`,
-        'UserController'
-      );
-    }
-
+    const updatedUser = await this.userService.updateById(req.params.userId, {avatarPath: req.body.avatarPath});
     this.created(res, fillDTO(UserRdo, updatedUser));
   }
 }
