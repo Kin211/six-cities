@@ -12,7 +12,7 @@ import {
   ValidateObjectIdMiddleware,
 } from '../../libs/rest/index.js';
 import { Logger } from '../../libs/logger/index.js';
-import { CityName, Component } from '../../types/index.js';
+import {CityName, Component, takeCityName} from '../../types/index.js';
 import { fillDTO } from '../../helpers/index.js';
 import { OfferServiceInterface } from './offer-service.interface.js';
 import { UserServiceInterface } from '../user/index.js';
@@ -23,6 +23,7 @@ import { UpdateOfferRequest } from './update-offer-request.type.js';
 import { CreateOfferDto } from './dto/create-offer.dto.js';
 import { UpdateOfferDto } from './dto/update-offer.dto.js';
 import {OfferDocument} from './offer.model.js';
+import {ToggleFavoriteDto} from './dto/toggle-favorite.dto.js';
 
 @injectable()
 export class OfferController extends BaseController {
@@ -88,6 +89,7 @@ export class OfferController extends BaseController {
       middlewares: [
         new PrivateRouteMiddleware(),
         new ValidateObjectIdMiddleware('offerId'),
+        new ValidateDtoMiddleware(ToggleFavoriteDto),
         new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId'),
       ],
     });
@@ -95,6 +97,10 @@ export class OfferController extends BaseController {
 
   public async index({ query, tokenPayload }: Request, res: Response): Promise<void> {
     const limit = query.limit ? Number(query.limit) : undefined;
+    if (limit !== undefined && (!Number.isInteger(limit) || limit <= 0)) {
+      throw new HttpError(StatusCodes.BAD_REQUEST, 'Параметр limit должен быть положительным целым числом', 'OfferController');
+    }
+
     const offers = await this.offerService.find(limit);
     await this.setFavoritesFlag(offers, tokenPayload?.id);
     this.ok(res, fillDTO(OfferRdo, offers));
@@ -133,6 +139,9 @@ export class OfferController extends BaseController {
     }
 
     const updatedOffer = await this.offerService.updateById(params.offerId, body);
+    if (updatedOffer) {
+      await this.setFavoritesFlag([updatedOffer], tokenPayload.id);
+    }
     this.ok(res, fillDTO(OfferDetailsRdo, updatedOffer));
   }
 
@@ -153,8 +162,12 @@ export class OfferController extends BaseController {
   }
 
   public async getPremium({ params, tokenPayload }: Request<{city: CityName}>, res: Response): Promise<void> {
-    const offers = await this.offerService.findPremiumByCity(params.city);
-    await this.setFavoritesFlag(offers, tokenPayload?.id); // <-- 1 строчка!
+    const city = takeCityName(params.city);
+    if (!city) {
+      throw new HttpError(StatusCodes.BAD_REQUEST, `Неизвестный город: ${params.city}`, 'OfferController');
+    }
+    const offers = await this.offerService.findPremiumByCity(city);
+    await this.setFavoritesFlag(offers, tokenPayload?.id);
     this.ok(res, fillDTO(OfferRdo, offers));
   }
 

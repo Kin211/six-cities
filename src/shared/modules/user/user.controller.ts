@@ -60,9 +60,17 @@ export class UserController extends BaseController {
   }
 
   public async create(
-    {body}: CreateUserRequest,
+    {body, tokenPayload}: CreateUserRequest,
     res: Response,
   ): Promise<void> {
+    if (tokenPayload) {
+      throw new HttpError(
+        StatusCodes.FORBIDDEN,
+        'Авторизованные пользователи не могут регистрироваться повторно.',
+        'UserController'
+      );
+    }
+
     const existsUser = await this.userService.findByEmail(body.email);
 
     if (existsUser) {

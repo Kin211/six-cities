@@ -38,6 +38,7 @@ export class RestApplication {
     const authenticateMiddleware = new ParseTokenMiddleware(this.config.get('JWT_SECRET'));
 
     this.server.use(express.json());
+    this.server.use('/static', express.static('static'));
     this.server.use(
       '/upload',
       express.static(this.config.get('UPLOAD_DIRECTORY'))
