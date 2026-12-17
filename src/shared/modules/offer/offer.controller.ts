@@ -5,7 +5,7 @@ import {
   BaseController,
   DocumentExistsMiddleware,
   HttpError,
-  HttpMethod,
+  HttpMethod, PathTransformer,
   PrivateRouteMiddleware,
   RequestBody,
   ValidateDtoMiddleware,
@@ -29,10 +29,11 @@ import {ToggleFavoriteDto} from './dto/toggle-favorite.dto.js';
 export class OfferController extends BaseController {
   constructor(
     @inject(Component.Logger) protected readonly logger: Logger,
+    @inject(Component.PathTransformer) pathTransformer: PathTransformer,
     @inject(Component.OfferService) private readonly offerService: OfferServiceInterface,
     @inject(Component.UserService) private readonly userService: UserServiceInterface,
   ) {
-    super(logger);
+    super(logger, pathTransformer);
     this.logger.info('Register routes for OfferController...');
 
     this.addRoute({ path: '/premium/:city', method: HttpMethod.Get, handler: this.getPremium });
