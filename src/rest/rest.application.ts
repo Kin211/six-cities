@@ -5,6 +5,7 @@ import {Component} from '../shared/types/index.js';
 import {DatabaseClient} from '../shared/libs/database-client/index.js';
 import {getMongoURI} from '../shared/helpers/index.js';
 import express, { Express } from 'express';
+import cors from 'cors';
 import {
   Controller,
   ExceptionFilter,
@@ -43,6 +44,7 @@ export class RestApplication {
   private async _initMiddleware() {
     const authenticateMiddleware = new ParseTokenMiddleware(this.config.get('JWT_SECRET'));
 
+    this.server.use(cors());
     this.server.use(express.json());
     this.server.use(
       STATIC_UPLOAD_ROUTE,
