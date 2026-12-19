@@ -55,5 +55,7 @@ export class GenerateCommand implements Command {
     for (let i = 0; i < offerCount; i++) {
       await tsvFileWriter.write(tsvOfferGenerator.generate());
     }
+
+    await tsvFileWriter.close();
   }
 }
